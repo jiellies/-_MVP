@@ -5,6 +5,10 @@
 1. **탈퇴 화면 찾는 중**: 로딩 화면 동안 AI가 그 사이트의 공식 고객센터 안내를 웹 검색해서 탈퇴 화면 주소와 메뉴 순서를 찾아요
 2. **찾았어요**: "먼저 확인" 안내 + [탈퇴 화면 열기] (사이트가 새 탭으로 열림 → 로그인하면 회원탈퇴 화면으로 바로 이동)
 3. **탈퇴를 마쳤어요**: 탈퇴 기록 저장 → 레포트에 "탈퇴 완료" 표시
+4. **탈퇴 확인** (`check.js`): 탈퇴 다음 날부터 레포트를 열면 그 사이트 메일이 또 왔는지 세요
+   - 0통 → "탈퇴 후 메일 0통 · 잘 끊겼어요"
+   - 1통 이상 → "확인 필요" + [탈퇴] 버튼이 다시 열려요
+   - Gmail 로그인 중이면 Gmail에 `from:사이트 after:탈퇴 다음 날`로 물어봐요 (메일 목록만, 본문 X, 하루 한 번)
 
 ## 파일
 
@@ -12,11 +16,14 @@
 |---|---|
 | `withdraw.js` | 흐름 화면, 어디로 보낼지 정하기(`resolveTarget`), 탈퇴 기록 저장 |
 | `withdraw-urls.js` | 실제 화면으로 확인한 탈퇴 화면 주소 목록 |
+| `check.js` | 탈퇴 확인: 탈퇴 후 메일 수 세기, 레포트 행 표시 |
 | `withdraw.css` | 스타일 |
 | `../../api/find-withdraw.js` | AI 찾기 서버 함수 (Vercel). Claude API + 웹 검색 |
 | `../../api/_withdraw-lib.js` | 서버 함수 도우미: 도메인 밖 주소 버리기, AI 답 정리 |
 
-테스트: 저장소 맨 위에서 `node --test talloe-helper-mvp/tests/withdraw.test.js`
+테스트: 저장소 맨 위에서 `node --test talloe-helper-mvp/tests/withdraw.test.js talloe-helper-mvp/tests/check.test.js`
+
+탈퇴 기록(`localStorage` "withdrawRecords")에는 schema.md 5번 필드에 `checkedAt`(마지막으로 센 날)이 더 붙어요.
 
 ## 어디로 보내나
 
@@ -49,5 +56,6 @@ AI가 찾은 주소가 틀렸으면 아래처럼 팀이 확인한 주소를 넣�
 
 ## 레포트 쪽에서 바꾼 것
 
-- `src/report/index.html`: withdraw 파일 3개를 불러오고 `window.ReportHooks = { onWithdraw: WithdrawFlow.open }` 연결
-- `src/report/render.js`: 레포트 주가 끝난 뒤 탈퇴했으면 "탈퇴 후에도 메일이 왔어요" 대신 "다음 주 레포트에서 메일이 줄었는지 확인해요"로 표시 (이번 주 메일은 탈퇴 전에 온 거라서)
+- `src/report/index.html`: withdraw 파일을 불러오고 `window.ReportHooks = { onWithdraw: WithdrawFlow.open }` 연결, 레포트를 그린 뒤 `WithdrawCheck.run()`
+- `src/report/render.js`: 탈퇴한 사이트 행의 배지·설명을 `WithdrawCheck.describe()`로 그려요 ("탈퇴 완료" / "확인 필요")
+- 맨 앞 `index.html`: 배포 주소로 들어오면 로그인 화면으로 보내요

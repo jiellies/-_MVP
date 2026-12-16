@@ -205,7 +205,7 @@
         '<h2 class="wd-title" id="wd-title">' + esc(stat.name) + " 탈퇴를 기록했어요</h2>" +
       "</div>" +
       '<div class="wd-note"><strong>광고 메일이 끊겼는지 확인해요</strong>' +
-        "<p>이번 주 " + (stat.mailCount || 0) + "통 → 다음 주 레포트에서 줄었는지 보여 드릴게요.</p></div>" +
+        "<p>내일부터 레포트에서 " + esc(stat.name) + " 메일이 또 왔는지 세어서 보여 드릴게요. 메일이 또 오면 다시 탈퇴할 수 있게 알려 드려요.</p></div>" +
       '<button type="button" class="btn btn-primary wd-open" data-wd="back">레포트로 돌아가기</button>'
     );
     sheet().onclick = function (e) {
