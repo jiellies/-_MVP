@@ -53,40 +53,31 @@
   }
 
   function drawStats(report) {
-    var lastWeek = report.sites.reduce(function (s, r) { return s + r.lastWeekCount; }, 0);
-    var diff = report.totalMails - lastWeek;
-    var diffText = diff > 0 ? "지난주보다 " + diff + "통 많아요" : diff < 0 ? "지난주보다 " + (-diff) + "통 적어요" : "지난주와 같아요";
-    $("stats").innerHTML =
-      '<div class="card stat"><span class="caption">받은 메일</span>' +
-      '<span class="stat-num">' + report.totalMails + '<span class="stat-unit">통</span></span></div>' +
-      '<div class="card stat"><span class="caption">보낸 사이트</span>' +
-      '<span class="stat-num">' + report.senderCount + '<span class="stat-unit">곳</span></span></div>' +
-      '<div class="card stat"><span class="caption">안 쓰는 곳 메일</span>' +
-      '<span class="stat-num">' + report.unusedMailCount + '<span class="stat-unit">통</span></span></div>';
-    $("stats-note").textContent = diffText;
+    var items = [
+      [report.totalMails, "받은 메일"],
+      [report.senderCount, "보낸 사이트"],
+      [report.unusedMailCount, "안 쓰는 곳 메일"]
+    ];
+    $("stats").innerHTML = items.map(function (it) {
+      return '<div class="stat"><span class="stat-num">' + it[0] + '</span><span class="stat-label">' + it[1] + "</span></div>";
+    }).join("");
   }
 
+  // 제목 옆 칩 3개: 단계 이름과 사이트 수. 누르면 그 단계만 보여요
   function drawRiskTabs(active) {
-    var html = ["high", "mid", "low"].map(function (lv) {
+    $("risk-tabs").innerHTML = ["high", "mid", "low"].map(function (lv) {
       var info = Risk.LEVELS[lv];
       var n = active.filter(function (r) { return r.risk.level === lv; }).length;
-      return '<button type="button" class="risk-tab" data-level="' + lv + '" aria-pressed="' + (state.filter === lv) + '">' +
-        '<span class="badge ' + info.badge + '">' + info.label + "</span>" +
-        '<span class="count">' + n + "<small>곳</small></span></button>";
+      return '<button type="button" class="chip ' + info.badge + '" data-level="' + lv + '" aria-pressed="' + (state.filter === lv) + '">' +
+        info.label + " " + n + "</button>";
     }).join("");
-    $("risk-tabs").innerHTML = html;
+    $("risk-tabs").classList.toggle("filtering", !!state.filter);
   }
 
-  function drawList(rows, records) {
+  function drawList(rows) {
     var shown = state.filter
       ? rows.filter(function (r) { return !r.done && r.risk.level === state.filter; })
       : rows;
-    var max = Math.max.apply(null, [1].concat(rows.map(function (r) { return r.stat.mailCount; })));
-
-    $("list-title").textContent = state.filter
-      ? Risk.LEVELS[state.filter].label + " 사이트"
-      : "메일 많이 온 순서";
-    $("show-all").hidden = !state.filter;
 
     if (!shown.length) {
       $("site-list").innerHTML = '<li class="empty muted">여기에 해당하는 사이트가 없어요</li>';
@@ -99,20 +90,16 @@
       var badge = r.done
         ? '<span class="badge badge-done">탈퇴 완료</span>'
         : '<span class="badge ' + info.badge + '">' + info.label + "</span>";
-      var reason = r.done
-        ? "탈퇴 후에도 메일이 왔어요"
-        : r.risk.reasons[0] || "특별한 위험 요소 없음";
-      var action = r.done
-        ? ""
-        : '<button type="button" class="btn btn-small" data-withdraw="' + esc(s.domain) + '">탈퇴</button>';
+      var reason = r.done ? "탈퇴 후에도 메일이 왔어요" : r.risk.reasons[0] || "";
       return '<li class="site-row">' +
         '<span class="rank">' + r.rank + "</span>" +
         '<div class="site-main">' +
-          '<div class="site-name">' + esc(s.name) + ' <span class="site-count">' + s.mailCount + "통</span></div>" +
-          '<div class="site-reason">' + esc(reason) + "</div>" +
-          '<div class="bar"><span style="width:' + Math.round(s.mailCount / max * 100) + '%"></span></div>' +
+          '<div class="site-name">' + esc(s.name) + "</div>" +
+          '<div class="site-count">메일 ' + s.mailCount + "통</div>" +
+          (reason ? '<div class="site-reason">' + esc(reason) + "</div>" : "") +
         "</div>" +
-        '<div class="site-side">' + badge + action + "</div>" +
+        badge +
+        '<button type="button" class="btn btn-small" data-withdraw="' + esc(s.domain) + '"' + (r.done ? " disabled" : "") + ">탈퇴</button>" +
       "</li>";
     }).join("");
   }
@@ -125,7 +112,7 @@
     var active = rows.filter(function (r) { return !r.done; });
     drawStats(state.report);
     drawRiskTabs(active);
-    drawList(rows, records);
+    drawList(rows);
   }
 
   function show(input, sites, options) {
@@ -145,10 +132,6 @@
       var b = e.target.closest("[data-level]");
       if (!b) return;
       state.filter = state.filter === b.dataset.level ? null : b.dataset.level;
-      draw();
-    });
-    $("show-all").addEventListener("click", function () {
-      state.filter = null;
       draw();
     });
     $("site-list").addEventListener("click", function (e) {

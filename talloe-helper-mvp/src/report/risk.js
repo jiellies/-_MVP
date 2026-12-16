@@ -6,7 +6,7 @@
  *   이용 기록 없음 12개월 이상 (또는 기록 없음)      +2
  *   이용 기록 없음 6~11개월                          +1
  *   주소나 결제수단을 가짐                           +1
- * 합계 4점 이상 high(탈퇴 권장), 2~3점 mid(정리 권장), 0~1점 low(위험 낮음)
+ * 합계 4점 이상 high(탈퇴 위험 높음), 2~3점 mid(탈퇴 권장), 0~1점 low(안전함)
  *
  * 브라우저에서는 window.Risk, Node(테스트)에서는 require()로 써요.
  */
@@ -14,9 +14,9 @@
   "use strict";
 
   var LEVELS = {
-    high: { label: "탈퇴 권장", badge: "badge-high" },
-    mid: { label: "정리 권장", badge: "badge-mid" },
-    low: { label: "위험 낮음", badge: "badge-low" }
+    high: { label: "탈퇴 위험 높음", badge: "badge-high" },
+    mid: { label: "탈퇴 권장", badge: "badge-mid" },
+    low: { label: "안전함", badge: "badge-low" }
   };
 
   // 두 날짜 사이가 몇 개월인지 (일 단위는 버림)

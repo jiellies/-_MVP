@@ -7,13 +7,13 @@ const { SAMPLE_SITES, buildSampleInput } = require("../src/report/sample-data.js
 
 const today = "2026-12-13";
 
-test("위험도: 유출 이력 + 주소 저장 = 4점, 탈퇴 권장", () => {
+test("위험도: 유출 이력 + 주소 저장 = 4점, 탈퇴 위험 높음", () => {
   const r = computeRisk({ lastActivityAt: "2026-12-01" }, { breach: { date: "2025-11" }, holds: ["주소"] }, today);
   assert.strictEqual(r.score, 4);
   assert.strictEqual(r.level, "high");
 });
 
-test("위험도: 기록 없음 2점 + 결제수단 1점 = 정리 권장", () => {
+test("위험도: 기록 없음 2점 + 결제수단 1점 = 탈퇴 권장", () => {
   const r = computeRisk({ lastActivityAt: null }, { breach: null, holds: ["결제수단"] }, today);
   assert.strictEqual(r.score, 3);
   assert.strictEqual(r.level, "mid");
