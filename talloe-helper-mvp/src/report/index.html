@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주간 레포트 | 열려라 참깨</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <!-- src/shared/theme.css가 생기면 여기서 먼저 불러와요 -->
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <main class="screen">
+    <header class="report-head">
+      <div>
+        <h1 class="title">이번 주 메일 레포트</h1>
+        <p class="caption" id="week"></p>
+      </div>
+      <span class="sample-tag" id="sample-tag" hidden>샘플 데이터</span>
+    </header>
+
+    <section aria-label="이번 주 숫자 요약">
+      <div class="stats" id="stats"></div>
+      <p class="caption" id="stats-note"></p>
+    </section>
+
+    <section class="section" aria-labelledby="risk-title">
+      <h2 class="section-title" id="risk-title">위험도별 사이트</h2>
+      <div class="risk-tabs" id="risk-tabs"></div>
+      <p class="caption">칸을 누르면 그 단계 사이트만 볼 수 있어요</p>
+    </section>
+
+    <section class="section" aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 class="section-title" id="list-title">메일 많이 온 순서</h2>
+        <button type="button" class="link-btn" id="show-all" hidden>전체 보기</button>
+      </div>
+      <ul class="site-list" id="site-list"></ul>
+    </section>
+
+    <p class="caption section">메일 본문은 읽지 않아요. 보낸 사람, 날짜, 라벨만 브라우저 안에서 세요.</p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="risk.js"></script>
+  <script src="report.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="render.js"></script>
+  <script>
+    // 지금은 샘플 데이터로 보여 줘요.
+    // 로그인 파트와 연결하면 ReportScreen.show(gmail에서 만든 입력, sites.json) 으로 바꿔요.
+    ReportScreen.bindEvents();
+    ReportScreen.show(SampleData.buildSampleInput(new Date()), SampleData.SAMPLE_SITES, { sample: true });
+  </script>
+</body>
+</html>
