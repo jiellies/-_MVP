@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>탈퇴 도우미 | 열려라 참깨</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <!-- src/shared/theme.css가 생기면 그 파일로 바꿔요. 지금은 레포트의 임시 공통 스타일을 같이 써요 -->
+  <link rel="stylesheet" href="../report/report.css">
+  <style>
+    .login { display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+    .login-top { margin-top: 30vh; }
+    .logo { width: 72px; height: 72px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); margin: 0 auto var(--gap-m); display: grid; place-items: center; font-size: 32px; }
+    .login-sub { color: var(--ink-2); margin: var(--gap-s) 0 0; }
+    .login-bottom { display: flex; flex-direction: column; gap: var(--gap-s); }
+    .login-bottom .btn { width: 100%; font-weight: 600; }
+    .error { color: #c62218; font-size: 14px; min-height: 21px; margin: 0; }
+    .link-btn { font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="screen login">
+    <div class="login-top">
+      <div class="logo" aria-hidden="true">🔑</div>
+      <h1 class="title">탈퇴 도우미</h1>
+      <p class="login-sub">광고 메일 보내는 사이트,<br>한 번에 정리해요</p>
+    </div>
+    <div class="login-bottom">
+      <p class="error" id="error" role="alert"></p>
+      <button type="button" class="btn btn-primary" id="google-login">Gmail로 시작하기</button>
+      <p class="caption">메일 본문은 읽지 않아요. 보낸 사람, 날짜, 라벨만 보고 브라우저 안에서 세요.</p>
+      <button type="button" class="link-btn" id="demo">샘플 데이터로 먼저 보기</button>
+    </div>
+  </main>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="config.js"></script>
+  <script src="gmail.js"></script>
+  <script>
+    var MESSAGES = {
+      NO_CLIENT_ID: "구글 로그인 설정이 아직 안 됐어요. config.js에 클라이언트 ID를 넣어 주세요.",
+      GIS_NOT_LOADED: "구글 로그인을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.",
+      SCOPE_DENIED: "메일을 읽을 수 없어 레포트를 만들 수 없어요. 다시 누르고 Gmail 권한에 체크해 주세요.",
+      access_denied: "메일을 읽을 수 없어 레포트를 만들 수 없어요. 다시 누르고 Gmail 권한에 체크해 주세요.",
+      popup_closed: "로그인 창이 닫혔어요. 다시 눌러 주세요.",
+      popup_failed_to_open: "로그인 창이 열리지 않았어요. 브라우저의 팝업 차단을 풀어 주세요."
+    };
+    document.getElementById("google-login").addEventListener("click", function () {
+      var err = document.getElementById("error");
+      err.textContent = "";
+      GmailAuth.signIn(window.APP_CONFIG.GOOGLE_CLIENT_ID)
+        .then(function () { location.href = "../report/index.html"; })
+        .catch(function (e) { err.textContent = MESSAGES[e.message] || "로그인하지 못했어요. 다시 눌러 주세요. (" + e.message + ")"; });
+    });
+    document.getElementById("demo").addEventListener("click", function () {
+      location.href = "../report/index.html?demo=1";
+    });
+  </script>
+</body>
+</html>

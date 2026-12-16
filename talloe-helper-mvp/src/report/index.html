@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주간 레포트 | 열려라 참깨</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <!-- src/shared/theme.css가 생기면 여기서 먼저 불러와요 -->
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <main class="screen">
+    <header class="report-head">
+      <div>
+        <h1 class="title">이번 주 레포트</h1>
+        <p class="caption" id="week"></p>
+      </div>
+      <a class="sample-tag" id="sample-tag" href="../login/index.html" hidden>샘플 데이터 (Gmail로 보기)</a>
+      <button type="button" class="link-btn" id="logout" hidden>로그아웃</button>
+    </header>
+
+    <p class="loading muted" id="loading" role="status" hidden></p>
+    <p class="load-error" id="load-error" role="alert" hidden></p>
+
+    <section class="stats" id="stats" aria-label="이번 주 숫자 요약"></section>
+
+    <section class="section" aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 class="section-title" id="list-title">메일 많이 온 순</h2>
+        <div class="chips" id="risk-tabs" role="group" aria-label="위험도로 골라 보기"></div>
+      </div>
+      <ul class="site-list" id="site-list"></ul>
+      <p class="caption list-foot" id="list-foot">위험도는 유출 이력, 안 쓴 기간, 가진 정보로 정해요. 단계를 누르면 그 사이트만 볼 수 있어요.</p>
+    </section>
+
+    <p class="caption privacy">메일 본문은 읽지 않아요. 보낸 사람, 날짜, 라벨만 브라우저 안에서 세요.</p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="risk.js"></script>
+  <script src="report.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="render.js"></script>
+  <script src="../login/gmail.js"></script>
+  <script>
+    // 로그인해서 토큰이 있으면 실제 Gmail로, 없거나 ?demo=1 이면 샘플 데이터로 보여 줘요.
+    // sites.json이 생기면 SampleData.SAMPLE_SITES 대신 그걸 넘겨요.
+    var SITES = SampleData.SAMPLE_SITES;
+    var token = GmailAuth.loadToken();
+    var demo = /[?&]demo=1/.test(location.search);
+    var $ = function (id) { return document.getElementById(id); };
+
+    ReportScreen.bindEvents();
+    $("logout").addEventListener("click", function () {
+      GmailAuth.signOut();
+      location.href = "../login/index.html";
+    });
+
+    function showSample() {
+      ReportScreen.show(SampleData.buildSampleInput(new Date()), SITES, { sample: true });
+    }
+
+    if (!token || demo) {
+      showSample();
+    } else {
+      $("loading").hidden = false;
+      $("logout").hidden = false;
+      GmailSource.fetchInput(token, {
+        sites: SITES,
+        onProgress: function (text) { $("loading").textContent = text; }
+      }).then(function (input) {
+        $("loading").hidden = true;
+        ReportScreen.show(input, SITES);
+      }).catch(function (e) {
+        $("loading").hidden = true;
+        $("load-error").hidden = false;
+        $("load-error").textContent = e.message === "TOKEN_EXPIRED"
+          ? "로그인이 만료됐어요. 다시 로그인해 주세요. 지금은 샘플 데이터를 보여 줘요."
+          : "메일을 가져오지 못했어요 (" + e.message + "). 지금은 샘플 데이터를 보여 줘요.";
+        showSample();
+      });
+    }
+  </script>
+</body>
+</html>
