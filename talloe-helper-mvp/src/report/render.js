@@ -36,14 +36,10 @@
     })[0] || null;
   }
 
-  // 이번 레포트 주가 끝난 뒤에 탈퇴했으면, 이번 주 메일은 탈퇴 전에 온 거예요
-  function doneReason(record, weekStart) {
-    var end = new Date(weekStart + "T00:00:00");
-    end.setDate(end.getDate() + 6);
-    var endYmd = end.getFullYear() + "-" + String(end.getMonth() + 1).padStart(2, "0") + "-" + String(end.getDate()).padStart(2, "0");
-    return record && record.withdrawnAt > endYmd
-      ? "다음 주 레포트에서 메일이 줄었는지 확인해요"
-      : "탈퇴 후에도 메일이 왔어요";
+  // 탈퇴한 사이트의 행 표시. 탈퇴 파트(src/withdraw/check.js)가 있으면 "탈퇴 후 메일 N통"까지 보여 줘요
+  function doneView(record) {
+    if (root.WithdrawCheck) return root.WithdrawCheck.describe(record);
+    return { label: "탈퇴 완료", badge: "badge-done", reason: "", retry: false };
   }
 
   function weekLabel(weekStart) {
@@ -97,10 +93,11 @@
     $("site-list").innerHTML = shown.map(function (r) {
       var s = r.stat;
       var info = Risk.LEVELS[r.risk.level];
+      var dv = r.done ? doneView(r.record) : null;
       var badge = r.done
-        ? '<span class="badge badge-done">탈퇴 완료</span>'
+        ? '<span class="badge ' + dv.badge + '">' + dv.label + "</span>"
         : '<span class="badge ' + info.badge + '">' + info.label + "</span>";
-      var reason = r.done ? doneReason(r.record, state.report.weekStart) : r.risk.reasons[0] || "";
+      var reason = r.done ? dv.reason : r.risk.reasons[0] || "";
       return '<li class="site-row">' +
         '<span class="rank">' + r.rank + "</span>" +
         '<div class="site-main">' +
@@ -109,7 +106,7 @@
           (reason ? '<div class="site-reason">' + esc(reason) + "</div>" : "") +
         "</div>" +
         badge +
-        '<button type="button" class="btn btn-small" data-withdraw="' + esc(s.domain) + '"' + (r.done ? " disabled" : "") + ">탈퇴</button>" +
+        '<button type="button" class="btn btn-small" data-withdraw="' + esc(s.domain) + '"' + (r.done && !dv.retry ? " disabled" : "") + ">탈퇴</button>" +
       "</li>";
     }).join("");
   }

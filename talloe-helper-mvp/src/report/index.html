@@ -46,6 +46,7 @@
   <script src="../login/gmail.js"></script>
   <script src="../withdraw/withdraw-urls.js"></script>
   <script src="../withdraw/withdraw.js"></script>
+  <script src="../withdraw/check.js"></script>
   <script>
     // [탈퇴] 버튼 → 탈퇴 연결 화면 (src/withdraw)
     window.ReportHooks = { onWithdraw: WithdrawFlow.open };
@@ -64,7 +65,9 @@
     });
 
     function showSample() {
-      ReportScreen.show(SampleData.buildSampleInput(new Date()), SITES, { sample: true });
+      var input = SampleData.buildSampleInput(new Date());
+      ReportScreen.show(input, SITES, { sample: true });
+      WithdrawCheck.run({ input: input, sites: SITES }); // 탈퇴한 사이트에서 메일이 또 왔는지
     }
 
     if (!token || demo) {
@@ -78,6 +81,7 @@
       }).then(function (input) {
         $("loading").hidden = true;
         ReportScreen.show(input, SITES);
+        WithdrawCheck.run({ token: token, input: input, sites: SITES }); // 탈퇴한 사이트에서 메일이 또 왔는지
       }).catch(function (e) {
         $("loading").hidden = true;
         $("load-error").hidden = false;
