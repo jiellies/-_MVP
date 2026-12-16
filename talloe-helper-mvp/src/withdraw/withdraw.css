@@ -1,0 +1,70 @@
+/* 탈퇴 연결 화면 (담당: 태린). 색·크기는 docs/design-system.md 변수를 써요. */
+
+.wd-lock { overflow: hidden; }
+
+.wd-backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(17, 24, 39, .45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.wd-backdrop[hidden] { display: none; }
+
+.wd-sheet {
+  width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto;
+  background: var(--bg); color: var(--ink);
+  border-radius: 24px 24px 0 0;
+  padding: var(--gap-l) var(--gap-m) calc(var(--gap-l) + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: var(--gap-m);
+  outline: none;
+}
+@media (min-width: 480px) {
+  .wd-backdrop { align-items: center; }
+  .wd-sheet { border-radius: 24px; }
+}
+
+.wd-center { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding-top: var(--gap-s); }
+.wd-title { font-size: 20px; font-weight: 700; margin: 0; line-height: 1.35; }
+.wd-lead { margin: -4px 0 0; font-size: 15px; color: var(--ink-2); }
+.wd-meta { margin: 0; font-size: 12px; color: var(--ink-2); text-align: center; }
+
+.wd-note { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+.wd-note p { margin: 4px 0 0; color: var(--ink-2); }
+
+.wd-open { display: flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 700; min-height: 48px; }
+.wd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-s); }
+.wd-actions .btn { font-weight: 600; }
+.wd-ghost { border-color: transparent; color: var(--ink-2); }
+.wd-hint { margin: -8px 0 0; font-size: 13px; color: var(--ink-2); text-align: center; display: none; }
+.wd-hint.on { display: block; }
+
+.btn:focus-visible, .wd-open:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+
+/* 찾는 중 */
+.wd-spinner {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 5px solid var(--line); border-top-color: var(--ink);
+  animation: wd-spin 0.9s linear infinite;
+}
+@keyframes wd-spin { to { transform: rotate(360deg); } }
+
+.wd-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; text-align: left; font-size: 14px; color: var(--ink-2); }
+.wd-steps li { display: flex; align-items: center; gap: 8px; }
+.wd-steps li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box; flex: none; }
+.wd-steps li.done { color: var(--ink); }
+.wd-steps li.done::before { background: var(--ink); border-color: var(--ink); }
+.wd-steps li.now { color: var(--ink); font-weight: 600; }
+.wd-steps li.now::before { border-color: var(--ink); }
+
+/* 완료 */
+.wd-check { width: 52px; height: 52px; }
+.wd-check circle { fill: #dcf5e9; }
+.wd-check path { fill: none; stroke: #1f7a4d; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-spinner { animation: none; border-top-color: var(--line); border-right-color: var(--ink); }
+}
+
+/* AI가 찾은 메뉴 순서 */
+.wd-path { border: 1px dashed var(--line); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+.wd-path p { margin: 4px 0 0; color: var(--ink); line-height: 1.6; }
+.wd-meta a { color: var(--ink-2); }
