@@ -15,8 +15,12 @@
         <h1 class="title">이번 주 레포트</h1>
         <p class="caption" id="week"></p>
       </div>
-      <span class="sample-tag" id="sample-tag" hidden>샘플 데이터</span>
+      <a class="sample-tag" id="sample-tag" href="../login/index.html" hidden>샘플 데이터 (Gmail로 보기)</a>
+      <button type="button" class="link-btn" id="logout" hidden>로그아웃</button>
     </header>
+
+    <p class="loading muted" id="loading" role="status" hidden></p>
+    <p class="load-error" id="load-error" role="alert" hidden></p>
 
     <section class="stats" id="stats" aria-label="이번 주 숫자 요약"></section>
 
@@ -38,11 +42,45 @@
   <script src="report.js"></script>
   <script src="sample-data.js"></script>
   <script src="render.js"></script>
+  <script src="../login/gmail.js"></script>
   <script>
-    // 지금은 샘플 데이터로 보여 줘요.
-    // 로그인 파트와 연결하면 ReportScreen.show(gmail에서 만든 입력, sites.json) 으로 바꿔요.
+    // 로그인해서 토큰이 있으면 실제 Gmail로, 없거나 ?demo=1 이면 샘플 데이터로 보여 줘요.
+    // sites.json이 생기면 SampleData.SAMPLE_SITES 대신 그걸 넘겨요.
+    var SITES = SampleData.SAMPLE_SITES;
+    var token = GmailAuth.loadToken();
+    var demo = /[?&]demo=1/.test(location.search);
+    var $ = function (id) { return document.getElementById(id); };
+
     ReportScreen.bindEvents();
-    ReportScreen.show(SampleData.buildSampleInput(new Date()), SampleData.SAMPLE_SITES, { sample: true });
+    $("logout").addEventListener("click", function () {
+      GmailAuth.signOut();
+      location.href = "../login/index.html";
+    });
+
+    function showSample() {
+      ReportScreen.show(SampleData.buildSampleInput(new Date()), SITES, { sample: true });
+    }
+
+    if (!token || demo) {
+      showSample();
+    } else {
+      $("loading").hidden = false;
+      $("logout").hidden = false;
+      GmailSource.fetchInput(token, {
+        sites: SITES,
+        onProgress: function (text) { $("loading").textContent = text; }
+      }).then(function (input) {
+        $("loading").hidden = true;
+        ReportScreen.show(input, SITES);
+      }).catch(function (e) {
+        $("loading").hidden = true;
+        $("load-error").hidden = false;
+        $("load-error").textContent = e.message === "TOKEN_EXPIRED"
+          ? "로그인이 만료됐어요. 다시 로그인해 주세요. 지금은 샘플 데이터를 보여 줘요."
+          : "메일을 가져오지 못했어요 (" + e.message + "). 지금은 샘플 데이터를 보여 줘요.";
+        showSample();
+      });
+    }
   </script>
 </body>
 </html>
