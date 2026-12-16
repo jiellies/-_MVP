@@ -30,10 +30,20 @@
     }
   }
 
-  function isWithdrawn(stat, records) {
-    return records.some(function (r) {
+  function findRecord(stat, records) {
+    return records.filter(function (r) {
       return r.domain === stat.domain || (stat.siteId && r.siteId === stat.siteId);
-    });
+    })[0] || null;
+  }
+
+  // 이번 레포트 주가 끝난 뒤에 탈퇴했으면, 이번 주 메일은 탈퇴 전에 온 거예요
+  function doneReason(record, weekStart) {
+    var end = new Date(weekStart + "T00:00:00");
+    end.setDate(end.getDate() + 6);
+    var endYmd = end.getFullYear() + "-" + String(end.getMonth() + 1).padStart(2, "0") + "-" + String(end.getDate()).padStart(2, "0");
+    return record && record.withdrawnAt > endYmd
+      ? "다음 주 레포트에서 메일이 줄었는지 확인해요"
+      : "탈퇴 후에도 메일이 왔어요";
   }
 
   function weekLabel(weekStart) {
@@ -90,7 +100,7 @@
       var badge = r.done
         ? '<span class="badge badge-done">탈퇴 완료</span>'
         : '<span class="badge ' + info.badge + '">' + info.label + "</span>";
-      var reason = r.done ? "탈퇴 후에도 메일이 왔어요" : r.risk.reasons[0] || "";
+      var reason = r.done ? doneReason(r.record, state.report.weekStart) : r.risk.reasons[0] || "";
       return '<li class="site-row">' +
         '<span class="rank">' + r.rank + "</span>" +
         '<div class="site-main">' +
@@ -107,7 +117,8 @@
   function draw() {
     var records = readWithdrawRecords();
     var rows = state.classified.rows.map(function (r) {
-      return Object.assign({}, r, { done: isWithdrawn(r.stat, records) });
+      var record = findRecord(r.stat, records);
+      return Object.assign({}, r, { done: !!record, record: record });
     });
     var active = rows.filter(function (r) { return !r.done; });
     drawStats(state.report);

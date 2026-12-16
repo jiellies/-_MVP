@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <!-- src/shared/theme.css가 생기면 여기서 먼저 불러와요 -->
   <link rel="stylesheet" href="report.css">
+  <link rel="stylesheet" href="../withdraw/withdraw.css">
 </head>
 <body>
   <main class="screen">
@@ -43,7 +44,12 @@
   <script src="sample-data.js"></script>
   <script src="render.js"></script>
   <script src="../login/gmail.js"></script>
+  <script src="../withdraw/withdraw-urls.js"></script>
+  <script src="../withdraw/withdraw.js"></script>
   <script>
+    // [탈퇴] 버튼 → 탈퇴 연결 화면 (src/withdraw)
+    window.ReportHooks = { onWithdraw: WithdrawFlow.open };
+
     // 로그인해서 토큰이 있으면 실제 Gmail로, 없거나 ?demo=1 이면 샘플 데이터로 보여 줘요.
     // sites.json이 생기면 SampleData.SAMPLE_SITES 대신 그걸 넘겨요.
     var SITES = SampleData.SAMPLE_SITES;
