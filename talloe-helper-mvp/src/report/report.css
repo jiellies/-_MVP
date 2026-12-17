@@ -86,6 +86,22 @@ body {
 .site-reason { font-size: 12px; color: var(--ink-2); }
 .btn-small[disabled] { visibility: hidden; }
 
+/* [탈퇴 필요 없음]: 탈퇴 버튼보다 눈에 덜 띄게 글자 버튼으로 */
+.keep-btn {
+  font: inherit; font-size: 12px; color: var(--ink-2); background: none; border: 0;
+  padding: 4px 0; min-height: 28px; cursor: pointer; text-decoration: underline;
+}
+
+/* 맨 아래 "탈퇴 필요 없는 사이트" 칸 (기본은 접혀 있어요) */
+.kept { border-top: 1px solid var(--line); padding-top: var(--gap-m); }
+.kept summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.kept summary::-webkit-details-marker { display: none; }
+.kept summary::before { content: "▸"; color: var(--ink-2); }
+.kept details[open] summary::before { content: "▾"; }
+.kept .section-title { font-weight: 600; color: var(--ink-2); }
+.kept-row { grid-template-columns: 1fr auto; }
+.kept-warn { color: #c62218; }
+
 .loading { padding: var(--gap-l) 0; text-align: center; }
 .load-error { font-size: 14px; color: #c62218; background: #fdecea; border-radius: var(--radius); padding: 12px; }
 .link-btn { font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }

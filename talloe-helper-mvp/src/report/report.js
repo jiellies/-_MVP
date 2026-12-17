@@ -153,9 +153,32 @@
     return { rows: rows, groups: groups };
   }
 
+  /**
+   * 사용자가 "탈퇴 필요 없음"으로 남겨 둔 사이트를 따로 빼요.
+   * 남겨 둔 사이트는 목록과 위험도 칩 숫자에서 빠지고, 순위는 남은 사이트끼리 다시 매겨요.
+   * 이미 탈퇴한 사이트(r.done)는 남겨 둔 기록이 있어도 목록에 그대로 둬요.
+   * @param {object[]} rows  classifyByRisk의 rows (render.js에서는 done이 붙은 행)
+   * @param {object[]} keepList  localStorage "keepSites" ({ siteId, domain, keptAt })
+   * @returns {{active: object[], kept: object[]}}  kept의 각 행에는 keep 기록이 붙어요
+   */
+  function splitKept(rows, keepList) {
+    keepList = keepList || [];
+    var active = [];
+    var kept = [];
+    rows.forEach(function (r) {
+      var rec = keepList.filter(function (k) {
+        return k.domain === r.stat.domain || (r.stat.siteId && k.siteId === r.stat.siteId);
+      })[0];
+      if (rec && !r.done) kept.push(Object.assign({}, r, { keep: rec }));
+      else active.push(Object.assign({}, r, { rank: active.length + 1 }));
+    });
+    return { active: active, kept: kept };
+  }
+
   var api = {
     buildWeeklyReport: buildWeeklyReport,
     classifyByRisk: classifyByRisk,
+    splitKept: splitKept,
     normalizeDomain: normalizeDomain,
     hostOf: hostOf,
     formatDate: formatDate
