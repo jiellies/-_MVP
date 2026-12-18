@@ -6,5 +6,5 @@
  * 만드는 방법: docs/gmail-setup.md
  */
 window.APP_CONFIG = {
-  GOOGLE_CLIENT_ID: "여기에-클라이언트-ID-붙여넣기.apps.googleusercontent.com"
+  GOOGLE_CLIENT_ID: "226045085143-otq2a0ro9shboej458git987hkhlda95.apps.googleusercontent.com"
 };
