@@ -7,6 +7,7 @@ MVP는 서버와 데이터베이스 없이 동작해요.
 - 사이트 정보: `src/shared/sites.json` (팀이 직접 확인해서 채움)
 - 주간 레포트: 로그인할 때마다 Gmail에서 새로 계산
 - 탈퇴 기록: 브라우저 `localStorage` (`withdrawRecords`)
+- 탈퇴 필요 없음 기록: 브라우저 `localStorage` (`keepSites`)
 
 ## 1. Site — 사이트 정보 (`sites.json`)
 
@@ -70,6 +71,16 @@ MVP는 서버와 데이터베이스 없이 동작해요.
 | withdrawnAt | 날짜 | 사용자가 "탈퇴를 마쳤어요"를 누른 날 |
 | mailsBefore | 숫자 | 탈퇴한 주의 메일 수 |
 | mailsAfter | 숫자 또는 null | 다음 주 레포트의 메일 수. 아직 모르면 null |
+
+## 6. KeepRecord — 탈퇴 필요 없음 기록 (`localStorage: keepSites`)
+
+자주 쓰는 사이트라서 사용자가 [탈퇴 필요 없음]을 누른 곳이에요. 레포트 목록과 위험도 숫자에서 빠져요.
+
+| 필드 | 형식 | 설명 |
+|---|---|---|
+| siteId | 문자열 | 사이트 id (없으면 도메인) |
+| domain | 문자열 | 도메인 |
+| keptAt | 날짜 | 사용자가 [탈퇴 필요 없음]을 누른 날 |
 
 ## 개인정보 원칙
 

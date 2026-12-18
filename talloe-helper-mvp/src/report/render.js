@@ -5,6 +5,7 @@
  *   ReportScreen.show(input, sites)  로그인 파트가 Gmail에서 읽은 입력을 넘기면 화면을 다시 그려요.
  *   window.ReportHooks.onWithdraw(siteStat, site)  탈퇴 파트가 이 함수를 정해 두면 [탈퇴]를 누를 때 불려요.
  *   localStorage "withdrawRecords"  탈퇴 파트가 저장한 기록을 읽어서 "탈퇴 완료"로 보여 줘요.
+ *   localStorage "keepSites"  [탈퇴 필요 없음]으로 남겨 둔 사이트. 이 화면만 읽고 써요 (docs/schema.md 6번).
  */
 (function (root) {
   "use strict";
@@ -28,6 +29,25 @@
     } catch (e) {
       return [];
     }
+  }
+
+  var KEEP_KEY = "keepSites";
+
+  function readKeepList() {
+    try {
+      var list = JSON.parse(localStorage.getItem(KEEP_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeKeepList(list) {
+    try { localStorage.setItem(KEEP_KEY, JSON.stringify(list)); } catch (e) { /* 저장이 막혀도 화면은 그대로 */ }
+  }
+
+  function sameSite(k, stat) {
+    return k.domain === stat.domain || (stat.siteId && k.siteId === stat.siteId);
   }
 
   function findRecord(stat, records) {
@@ -104,9 +124,31 @@
           '<div class="site-name">' + esc(s.name) + "</div>" +
           '<div class="site-count">메일 ' + s.mailCount + "통</div>" +
           (reason ? '<div class="site-reason">' + esc(reason) + "</div>" : "") +
+          (r.done ? "" : '<button type="button" class="keep-btn" data-keep="' + esc(s.domain) + '">탈퇴 필요 없음</button>') +
         "</div>" +
         badge +
         '<button type="button" class="btn btn-small" data-withdraw="' + esc(s.domain) + '"' + (r.done && !dv.retry ? " disabled" : "") + ">탈퇴</button>" +
+      "</li>";
+    }).join("");
+  }
+
+  // 맨 아래 "탈퇴 필요 없는 사이트" 칸. 없으면 칸째 숨겨요
+  function drawKept(kept) {
+    $("kept-section").hidden = !kept.length;
+    $("kept-count").textContent = kept.length;
+    $("kept-list").innerHTML = kept.map(function (r) {
+      var s = r.stat;
+      // 남겨 둬도 유출 이력은 그대로라서, 그런 곳은 한 줄로 알려 줘요
+      var warn = r.site && r.site.breach
+        ? '<div class="site-reason kept-warn">유출 이력이 있어요. 이 사이트 비밀번호는 다른 곳과 다르게 써 주세요.</div>'
+        : "";
+      return '<li class="site-row kept-row">' +
+        '<div class="site-main">' +
+          '<div class="site-name">' + esc(s.name) + "</div>" +
+          '<div class="site-count">이번 주 메일 ' + s.mailCount + "통</div>" +
+          warn +
+        "</div>" +
+        '<button type="button" class="btn btn-small" data-unkeep="' + esc(s.domain) + '">다시 목록에</button>' +
       "</li>";
     }).join("");
   }
@@ -117,10 +159,34 @@
       var record = findRecord(r.stat, records);
       return Object.assign({}, r, { done: !!record, record: record });
     });
-    var active = rows.filter(function (r) { return !r.done; });
+    var split = Builder.splitKept(rows, readKeepList());
+    var active = split.active.filter(function (r) { return !r.done; });
     drawStats(state.report);
     drawRiskTabs(active);
-    drawList(rows);
+    drawList(split.active);
+    drawKept(split.kept);
+  }
+
+  function rowByDomain(domain) {
+    return state.classified.rows.filter(function (r) { return r.stat.domain === domain; })[0] || null;
+  }
+
+  function keep(domain) {
+    var row = rowByDomain(domain);
+    if (!row) return;
+    var list = readKeepList().filter(function (k) { return !sameSite(k, row.stat); });
+    list.push({ siteId: row.stat.siteId || row.stat.domain, domain: row.stat.domain, keptAt: Builder.formatDate(new Date()) });
+    writeKeepList(list);
+    draw();
+    toast(row.stat.name + "은(는) 탈퇴 필요 없는 사이트로 옮겼어요. 맨 아래에서 되돌릴 수 있어요");
+  }
+
+  function unkeep(domain) {
+    var row = rowByDomain(domain);
+    if (!row) return;
+    writeKeepList(readKeepList().filter(function (k) { return !sameSite(k, row.stat); }));
+    draw();
+    toast(row.stat.name + "을(를) 다시 목록에 넣었어요");
   }
 
   function show(input, sites, options) {
@@ -142,10 +208,16 @@
       state.filter = state.filter === b.dataset.level ? null : b.dataset.level;
       draw();
     });
+    $("kept-list").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-unkeep]");
+      if (b) unkeep(b.dataset.unkeep);
+    });
     $("site-list").addEventListener("click", function (e) {
+      var k = e.target.closest("[data-keep]");
+      if (k) { keep(k.dataset.keep); return; }
       var b = e.target.closest("[data-withdraw]");
       if (!b) return;
-      var row = state.classified.rows.filter(function (r) { return r.stat.domain === b.dataset.withdraw; })[0];
+      var row = rowByDomain(b.dataset.withdraw);
       if (!row) return;
       var hooks = root.ReportHooks || {};
       if (typeof hooks.onWithdraw === "function") hooks.onWithdraw(row.stat, row.site);

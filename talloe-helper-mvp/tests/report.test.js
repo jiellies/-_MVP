@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const { computeRisk } = require("../src/report/risk.js");
-const { buildWeeklyReport, classifyByRisk, normalizeDomain } = require("../src/report/report.js");
+const { buildWeeklyReport, classifyByRisk, normalizeDomain, splitKept } = require("../src/report/report.js");
 const { SAMPLE_SITES, buildSampleInput } = require("../src/report/sample-data.js");
 
 const today = "2026-12-13";
@@ -56,4 +56,27 @@ test("샘플 데이터: 세 단계가 모두 나오고 합이 맞음", () => {
   assert.strictEqual(rows.length, rep.senderCount);
   assert.ok(groups.high.length && groups.mid.length && groups.low.length);
   for (let i = 1; i < rep.sites.length; i++) assert.ok(rep.sites[i - 1].mailCount >= rep.sites[i].mailCount);
+});
+
+test("탈퇴 필요 없음: 남겨 둔 사이트는 빠지고 순위를 다시 매김", () => {
+  const rows = [
+    { rank: 1, stat: { domain: "coupang.com", siteId: "coupang" } },
+    { rank: 2, stat: { domain: "musinsa.com", siteId: "musinsa" } },
+    { rank: 3, stat: { domain: "x.com", siteId: null } }
+  ];
+  const { active, kept } = splitKept(rows, [{ siteId: "coupang", domain: "coupang.com", keptAt: "2026-12-17" }]);
+  assert.deepStrictEqual(active.map((r) => [r.stat.domain, r.rank]), [["musinsa.com", 1], ["x.com", 2]]);
+  assert.strictEqual(kept.length, 1);
+  assert.strictEqual(kept[0].keep.keptAt, "2026-12-17");
+});
+
+test("탈퇴 필요 없음: 도메인만 같아도 남겨 둔 것으로 보고, 탈퇴한 사이트는 목록에 둠", () => {
+  const rows = [
+    { rank: 1, stat: { domain: "x.com", siteId: null } },
+    { rank: 2, stat: { domain: "coupang.com", siteId: "coupang" }, done: true }
+  ];
+  const keepList = [{ siteId: "x.com", domain: "x.com" }, { siteId: "coupang", domain: "coupang.com" }];
+  const { active, kept } = splitKept(rows, keepList);
+  assert.deepStrictEqual(kept.map((r) => r.stat.domain), ["x.com"]);
+  assert.deepStrictEqual(active.map((r) => r.stat.domain), ["coupang.com"]);
 });
