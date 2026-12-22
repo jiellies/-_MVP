@@ -6,5 +6,5 @@
  * 만드는 방법: docs/gmail-setup.md
  */
 window.APP_CONFIG = {
-  GOOGLE_CLIENT_ID: "226045085143-otq2a0ro9shboej458git987hkhlda95.apps.googleusercontent.com"
+  GOOGLE_CLIENT_ID: "149471070408-oi7qqpejd6lqk8g75e30fjqmlnai37i8.apps.googleusercontent.com"
 };
