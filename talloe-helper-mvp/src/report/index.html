@@ -47,6 +47,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../shared/track.js"></script>
   <script src="risk.js"></script>
   <script src="report.js"></script>
   <script src="sample-data.js"></script>
@@ -78,6 +79,9 @@
       WithdrawCheck.run({ input: input, sites: SITES }); // 탈퇴한 사이트에서 메일이 또 왔는지
     }
 
+    // 사용 기록 (src/shared/track.js). 샘플로 보는 방문은 sample: true 로 따로 세요.
+    Track.event("visit", { sample: !token || demo });
+
     if (!token || demo) {
       showSample();
     } else {
@@ -88,6 +92,7 @@
         onProgress: function (text) { $("loading").textContent = text; }
       }).then(function (input) {
         $("loading").hidden = true;
+        Track.event("mail_connected");
         ReportScreen.show(input, SITES);
         WithdrawCheck.run({ token: token, input: input, sites: SITES }); // 탈퇴한 사이트에서 메일이 또 왔는지
       }).catch(function (e) {
