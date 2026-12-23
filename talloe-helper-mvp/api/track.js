@@ -9,7 +9,7 @@
 "use strict";
 
 var FIELDS = ["event", "at", "anonId", "page", "sample", "domain", "kind", "via", "result"];
-var EVENTS = ["visit", "mail_connected", "withdraw_click", "withdraw_done", "route_feedback"];
+var EVENTS = ["visit", "mail_connected", "withdraw_click", "withdraw_done", "route_feedback", "withdraw_undo"];
 
 function clean(body) {
   if (!body || EVENTS.indexOf(body.event) === -1) return null;
