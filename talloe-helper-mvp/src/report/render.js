@@ -124,7 +124,9 @@
           '<div class="site-name">' + esc(s.name) + "</div>" +
           '<div class="site-count">메일 ' + s.mailCount + "통</div>" +
           (reason ? '<div class="site-reason">' + esc(reason) + "</div>" : "") +
-          (r.done ? "" : '<button type="button" class="keep-btn" data-keep="' + esc(s.domain) + '">탈퇴 필요 없음</button>') +
+          (r.done
+            ? '<button type="button" class="keep-btn" data-undo="' + esc(s.domain) + '">탈퇴 안 했어요</button>'
+            : '<button type="button" class="keep-btn" data-keep="' + esc(s.domain) + '">탈퇴 필요 없음</button>') +
         "</div>" +
         badge +
         '<button type="button" class="btn btn-small" data-withdraw="' + esc(s.domain) + '"' + (r.done && !dv.retry ? " disabled" : "") + ">탈퇴</button>" +
@@ -215,6 +217,11 @@
     $("site-list").addEventListener("click", function (e) {
       var k = e.target.closest("[data-keep]");
       if (k) { keep(k.dataset.keep); return; }
+      var u = e.target.closest("[data-undo]");
+      if (u) {
+        if (root.WithdrawFlow && typeof root.WithdrawFlow.undo === "function") root.WithdrawFlow.undo(u.dataset.undo, "report_row");
+        return;
+      }
       var b = e.target.closest("[data-withdraw]");
       if (!b) return;
       var row = rowByDomain(b.dataset.withdraw);
@@ -225,5 +232,5 @@
     });
   }
 
-  root.ReportScreen = { show: show, redraw: function () { if (state.report) draw(); }, bindEvents: bindEvents };
+  root.ReportScreen = { show: show, redraw: function () { if (state.report) draw(); }, bindEvents: bindEvents, toast: toast };
 })(this);

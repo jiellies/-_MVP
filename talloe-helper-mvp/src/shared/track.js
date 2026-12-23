@@ -13,6 +13,7 @@
  *   withdraw_click    탈퇴 화면(또는 공식 사이트) 열기를 눌렀어요      domain, kind
  *   withdraw_done     "탈퇴를 마쳤어요"를 눌렀어요                       domain, kind, via
  *   route_feedback    안내한 경로가 맞았는지 답했어요                    domain, kind, result: "ok" | "different"
+ *   withdraw_undo     "탈퇴 안 했어요"로 탈퇴 완료를 되돌렸어요             domain, via
  */
 (function (root) {
   "use strict";
@@ -38,7 +39,7 @@
     }
   }
 
-  var ALLOWED = ["visit", "mail_connected", "withdraw_click", "withdraw_done", "route_feedback"];
+  var ALLOWED = ["visit", "mail_connected", "withdraw_click", "withdraw_done", "route_feedback", "withdraw_undo"];
 
   /** 보낼 한 줄을 만들어요 (테스트 가능). 허용하지 않은 이벤트나 값은 버려요. */
   function buildEvent(name, props, ctx) {

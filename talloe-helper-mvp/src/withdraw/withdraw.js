@@ -37,7 +37,10 @@
     feedbackTitle: "안내한 경로가 맞았나요?",
     feedbackOk: "이 경로로 됐어요",
     feedbackDifferent: "경로가 달랐어요",
-    feedbackThanks: "알려 주셔서 고마워요. 다음 사람 안내에 반영할게요."
+    feedbackThanks: "알려 주셔서 고마워요. 다음 사람 안내에 반영할게요.",
+    // 탈퇴를 안 했는데 "마쳤어요"를 잘못 눌렀을 때 되돌리는 버튼
+    undo: "잘못 눌렀어요, 아직 탈퇴 안 했어요",
+    undoToast: "탈퇴 완료 표시를 지웠어요. 다시 탈퇴할 수 있어요."
   };
 
   function track(name, props) {
@@ -104,6 +107,22 @@
     } catch (e) {
       return [];
     }
+  }
+
+  /** 잘못 누른 탈퇴 기록을 지워요. 지웠으면 true */
+  function removeRecord(list, domain) {
+    return (list || []).filter(function (r) { return r.domain !== domain; });
+  }
+
+  function undoRecord(domain, via) {
+    var before = loadRecords();
+    var after = removeRecord(before, domain);
+    if (after.length === before.length) return false;
+    try { root.localStorage.setItem(RECORD_KEY, JSON.stringify(after)); } catch (e) { return false; }
+    track("withdraw_undo", { domain: domain, via: via });
+    if (root.ReportScreen && typeof root.ReportScreen.redraw === "function") root.ReportScreen.redraw();
+    if (root.ReportScreen && typeof root.ReportScreen.toast === "function") root.ReportScreen.toast(COPY.undoToast);
+    return true;
   }
 
   function saveRecord(record) {
@@ -249,7 +268,10 @@
       var b = e.target.closest("[data-wd]");
       if (!b) return;
       if (b.dataset.wd === "yes") finish(stat, site, target, "return_popup");
-      if (b.dataset.wd === "no") showReady(stat, site, target);
+      if (b.dataset.wd === "no") {
+        leftAt = 0; // 다시 다른 탭에 다녀올 때만 또 물어요 (창을 누르기만 해서는 안 물어요)
+        showReady(stat, site, target);
+      }
     };
   }
 
@@ -303,12 +325,17 @@
           '<button type="button" class="btn" data-wd="fb-ok">' + esc(COPY.feedbackOk) + "</button>" +
           '<button type="button" class="btn" data-wd="fb-different">' + esc(COPY.feedbackDifferent) + "</button>" +
         "</div></div>" +
-      '<button type="button" class="btn btn-primary wd-open" data-wd="back">레포트로 돌아가기</button>'
+      '<button type="button" class="btn btn-primary wd-open" data-wd="back">레포트로 돌아가기</button>' +
+      '<button type="button" class="link-btn wd-undo" data-wd="undo">' + esc(COPY.undo) + "</button>"
     );
     sheet().onclick = function (e) {
       var b = e.target.closest("[data-wd]");
       if (!b) return;
       if (b.dataset.wd === "back") close();
+      if (b.dataset.wd === "undo") {
+        undoRecord(stat.domain, "done_screen");
+        close();
+      }
       if (b.dataset.wd === "fb-ok" || b.dataset.wd === "fb-different") {
         track("route_feedback", {
           domain: stat.domain,
@@ -427,6 +454,8 @@
     resolveTarget: resolveTarget,
     applyAiResult: applyAiResult,
     shouldAsk: shouldAsk,
+    undo: undoRecord,
+    removeRecord: removeRecord,
     COPY: COPY,
     buildRecord: buildRecord,
     mergeRecords: mergeRecords,
