@@ -68,3 +68,7 @@
 .wd-path { border: 1px dashed var(--line); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
 .wd-path p { margin: 4px 0 0; color: var(--ink); line-height: 1.6; }
 .wd-meta a { color: var(--ink-2); }
+
+/* 탈퇴 완료 뒤 경로 피드백 */
+.wd-feedback .wd-actions { margin-top: 8px; }
+.wd-feedback .btn { font-size: 14px; }

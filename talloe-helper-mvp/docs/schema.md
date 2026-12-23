@@ -82,8 +82,25 @@ MVP는 서버와 데이터베이스 없이 동작해요.
 | domain | 문자열 | 도메인 |
 | keptAt | 날짜 | 사용자가 [탈퇴 필요 없음]을 누른 날 |
 
+## 7. TrackEvent — 사용 기록 (`/api/track` → 구글 시트 events 탭)
+
+팀이 지표를 세려고 모으는 익명 기록이에요. 보내는 코드: `src/shared/track.js`, 설정: `docs/track-setup.md`
+
+| 필드 | 형식 | 설명 |
+|---|---|---|
+| event | 문자열 | `visit` 화면 열기 / `mail_connected` Gmail 연동 후 실제 레포트 / `withdraw_click` 탈퇴 화면 열기 / `withdraw_done` 탈퇴 완료 / `route_feedback` 경로 맞았는지 |
+| at | 날짜시각 | 기록 시각 (UTC) |
+| anonId | 문자열 | 브라우저에서 만든 무작위 번호. 이메일·이름과 연결되지 않음 |
+| page | 문자열 | `login` / `report` |
+| sample | 참/거짓 | 샘플 데이터로 본 방문이면 true |
+| domain | 문자열 | 탈퇴 관련 이벤트의 사이트 도메인 |
+| kind | 문자열 | 안내 종류: `direct` 확인된 주소 / `ai` AI가 찾은 주소 / `home` 공식 사이트 / `search` 검색 |
+| via | 문자열 | 탈퇴 완료를 누른 곳: `button` 안내 화면 버튼 / `return_popup` 돌아왔을 때 묻는 화면 |
+| result | 문자열 | `route_feedback`의 답: `ok` / `different` |
+
 ## 개인정보 원칙
 
 - Gmail 권한은 `gmail.readonly` 하나, 읽는 것은 보낸 사람·날짜·라벨뿐 (본문 X)
 - 비밀번호는 받지도, 저장하지도 않음
 - 메일 데이터는 서버로 보내지 않고 사용자 브라우저 안에서만 계산
+- 사용 기록(7번)은 익명 번호, 이벤트, 사이트 도메인만 보냄. 이메일 주소·이름·메일 제목·본문은 보내지 않음

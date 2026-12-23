@@ -21,6 +21,29 @@
 
   var RECORD_KEY = "withdrawRecords";
 
+  /*
+   * 화면 문구 (사람이 직접 다듬어요)
+   * 아래는 개발용 초안이에요. 출시 전에 팀이 직접 읽고 고쳐 주세요. 따옴표 안만 바꾸면 돼요.
+   */
+  var COPY = {
+    // 탈퇴 화면을 연 뒤 보이는 안내. 쿠팡처럼 로그인 후 첫 화면으로 보내는 사이트를 위한 문구예요.
+    afterLogin: "로그인한 뒤 첫 화면으로 가면, 이 창으로 돌아와 [탈퇴 화면 열기]를 한 번 더 눌러 주세요.",
+    // 새 탭에서 이 화면으로 돌아오면 자동으로 묻는 화면
+    askTitle: "탈퇴 마치셨나요?",
+    askLead: "탈퇴를 마쳤다면 기록해 둘게요. 그다음부터 메일이 끊겼는지 확인해 드려요.",
+    askYes: "네, 마쳤어요",
+    askNo: "아직이에요",
+    // 탈퇴 완료 화면에서 안내 경로가 맞았는지 묻는 부분
+    feedbackTitle: "안내한 경로가 맞았나요?",
+    feedbackOk: "이 경로로 됐어요",
+    feedbackDifferent: "경로가 달랐어요",
+    feedbackThanks: "알려 주셔서 고마워요. 다음 사람 안내에 반영할게요."
+  };
+
+  function track(name, props) {
+    if (root.Track && typeof root.Track.event === "function") root.Track.event(name, props);
+  }
+
   // ---------- 화면 없이 쓰는 부분 (테스트 가능) ----------
 
   function verifiedFor(stat, site, verified) {
@@ -94,6 +117,9 @@
   var el = null;
   var timer = 0;
   var lastFocus = null;
+  var current = null;   // 지금 보이는 화면: { screen: "ready" | "ask" | "done", stat, site, target }
+  var opened = false;   // 이번 안내에서 탈퇴 화면 열기를 눌렀는지
+  var leftAt = 0;       // 탈퇴 화면 열기를 누른 시각
 
   function esc(v) {
     return String(v).replace(/[&<>"']/g, function (c) {
@@ -172,7 +198,8 @@
       (steps.length ? '<div class="wd-path"><strong>' + (found ? "화면이 다르면 이 순서로 가요" : "탈퇴 메뉴 순서") + '</strong><p>' +
         steps.map(esc).join(' <span aria-hidden="true">›</span> ') + "</p></div>" : "") +
       '<a class="btn btn-primary wd-open" href="' + esc(target.url) + '" target="_blank" rel="noopener noreferrer" data-wd="open">' + openLabel + "</a>" +
-      '<p class="wd-hint" id="wd-hint">새 탭에서 탈퇴를 마치고 이 화면으로 돌아와 주세요.</p>' +
+      '<p class="wd-hint" id="wd-hint">새 탭에서 탈퇴를 마치고 이 화면으로 돌아와 주세요.' +
+        (found ? "<br>" + esc(COPY.afterLogin) : "") + "</p>" +
       '<div class="wd-actions">' +
         '<button type="button" class="btn" data-wd="done">탈퇴를 마쳤어요</button>' +
         '<button type="button" class="btn wd-ghost" data-wd="cancel">나중에 할게요</button>' +
@@ -180,24 +207,89 @@
       (meta ? '<p class="wd-meta">' + meta + "</p>" : "")
     );
 
+    if (opened) sheet().querySelector(".wd-hint").classList.add("on");
+    current = { screen: "ready", stat: stat, site: site, target: target };
+
     sheet().onclick = function (e) {
       var b = e.target.closest("[data-wd]");
       if (!b) return;
-      if (b.dataset.wd === "open") sheet().querySelector(".wd-hint").classList.add("on");
-      if (b.dataset.wd === "cancel") close();
-      if (b.dataset.wd === "done") {
-        saveRecord(buildRecord(stat, site));
-        if (root.ReportScreen && typeof root.ReportScreen.redraw === "function") root.ReportScreen.redraw();
-        showDone(stat);
+      if (b.dataset.wd === "open") {
+        sheet().querySelector(".wd-hint").classList.add("on");
+        opened = true;
+        leftAt = Date.now();
+        track("withdraw_click", { domain: stat.domain, kind: target.kind });
       }
+      if (b.dataset.wd === "cancel") close();
+      if (b.dataset.wd === "done") finish(stat, site, target, "button");
     };
+  }
+
+  /** 탈퇴 완료를 기록하고 완료 화면으로 가요 */
+  function finish(stat, site, target, via) {
+    saveRecord(buildRecord(stat, site));
+    track("withdraw_done", { domain: stat.domain, kind: target.kind, via: via });
+    if (root.ReportScreen && typeof root.ReportScreen.redraw === "function") root.ReportScreen.redraw();
+    showDone(stat, target);
+  }
+
+  /** 새 탭에서 돌아왔을 때 묻는 화면 */
+  function showAsk(stat, site, target) {
+    current = { screen: "ask", stat: stat, site: site, target: target };
+    render(
+      '<div class="wd-center">' +
+        '<h2 class="wd-title" id="wd-title">' + esc(COPY.askTitle) + "</h2>" +
+        '<p class="wd-lead">' + esc(COPY.askLead) + "</p>" +
+      "</div>" +
+      '<div class="wd-actions">' +
+        '<button type="button" class="btn btn-primary" data-wd="yes">' + esc(COPY.askYes) + "</button>" +
+        '<button type="button" class="btn" data-wd="no">' + esc(COPY.askNo) + "</button>" +
+      "</div>"
+    );
+    sheet().onclick = function (e) {
+      var b = e.target.closest("[data-wd]");
+      if (!b) return;
+      if (b.dataset.wd === "yes") finish(stat, site, target, "return_popup");
+      if (b.dataset.wd === "no") showReady(stat, site, target);
+    };
+  }
+
+  /**
+   * 돌아왔을 때 물어볼지 정해요 (테스트 가능).
+   * 탈퇴 화면을 연 뒤, 안내 화면이 열린 채로, 3초 넘게 다른 탭에 있다 왔을 때만 물어요.
+   */
+  function shouldAsk(state) {
+    return !!(state && state.visible && state.modalOpen && state.screen === "ready" && state.opened &&
+      state.leftAt && state.now - state.leftAt > 3000);
+  }
+
+  function onReturn() {
+    if (!current) return;
+    if (document.visibilityState === "hidden") {
+      if (opened) leftAt = Date.now(); // 다른 탭으로 간 시각
+      return;
+    }
+    var ask = shouldAsk({
+      visible: document.visibilityState === "visible",
+      modalOpen: !!(el && !el.hidden),
+      screen: current.screen,
+      opened: opened,
+      leftAt: leftAt,
+      now: Date.now()
+    });
+    if (ask) showAsk(current.stat, current.site, current.target);
+  }
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", onReturn);
+    root.addEventListener && root.addEventListener("focus", onReturn);
   }
 
   function hostOf(url) {
     try { return new URL(url).hostname; } catch (e) { return url; }
   }
 
-  function showDone(stat) {
+  function showDone(stat, target) {
+    current = { screen: "done" };
     render(
       '<div class="wd-center">' +
         '<svg class="wd-check" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 24l7 7 13-14"/></svg>' +
@@ -206,10 +298,25 @@
       "</div>" +
       '<div class="wd-note"><strong>광고 메일이 끊겼는지 확인해요</strong>' +
         "<p>내일부터 레포트에서 " + esc(stat.name) + " 메일이 또 왔는지 세어서 보여 드릴게요. 메일이 또 오면 다시 탈퇴할 수 있게 알려 드려요.</p></div>" +
+      '<div class="wd-note wd-feedback" id="wd-feedback"><strong>' + esc(COPY.feedbackTitle) + "</strong>" +
+        '<div class="wd-actions">' +
+          '<button type="button" class="btn" data-wd="fb-ok">' + esc(COPY.feedbackOk) + "</button>" +
+          '<button type="button" class="btn" data-wd="fb-different">' + esc(COPY.feedbackDifferent) + "</button>" +
+        "</div></div>" +
       '<button type="button" class="btn btn-primary wd-open" data-wd="back">레포트로 돌아가기</button>'
     );
     sheet().onclick = function (e) {
-      if (e.target.closest("[data-wd='back']")) close();
+      var b = e.target.closest("[data-wd]");
+      if (!b) return;
+      if (b.dataset.wd === "back") close();
+      if (b.dataset.wd === "fb-ok" || b.dataset.wd === "fb-different") {
+        track("route_feedback", {
+          domain: stat.domain,
+          kind: (target && target.kind) || "",
+          result: b.dataset.wd === "fb-ok" ? "ok" : "different"
+        });
+        document.getElementById("wd-feedback").innerHTML = "<p>" + esc(COPY.feedbackThanks) + "</p>";
+      }
     };
   }
 
@@ -273,6 +380,9 @@
 
   function open(stat, site) {
     var my = ++runId;
+    current = null;
+    opened = false;
+    leftAt = 0;
     lastFocus = document.activeElement;
     ensureEl().hidden = false;
     document.body.classList.add("wd-lock");
@@ -304,6 +414,7 @@
 
   function close() {
     clearTimeout(timer);
+    current = null;
     if (!el) return;
     el.hidden = true;
     document.body.classList.remove("wd-lock");
@@ -315,6 +426,8 @@
     close: close,
     resolveTarget: resolveTarget,
     applyAiResult: applyAiResult,
+    shouldAsk: shouldAsk,
+    COPY: COPY,
     buildRecord: buildRecord,
     mergeRecords: mergeRecords,
     todayYmd: todayYmd

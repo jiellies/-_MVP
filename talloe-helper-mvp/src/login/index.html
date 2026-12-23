@@ -34,9 +34,11 @@
   </main>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="../shared/track.js"></script>
   <script src="config.js"></script>
   <script src="gmail.js"></script>
   <script>
+    Track.event("visit"); // 사용 기록 (src/shared/track.js)
     var MESSAGES = {
       NO_CLIENT_ID: "구글 로그인 설정이 아직 안 됐어요. config.js에 클라이언트 ID를 넣어 주세요.",
       GIS_NOT_LOADED: "구글 로그인을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.",
