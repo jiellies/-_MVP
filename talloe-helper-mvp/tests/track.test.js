@@ -30,3 +30,13 @@ test("탈퇴 화면을 열고 3초 넘게 다른 탭에 있다 돌아왔을 때�
   assert.strictEqual(shouldAsk({ ...base, screen: "done" }), false);
   assert.strictEqual(shouldAsk({ ...base, now: 2500 }), false);
 });
+
+test("잘못 누른 탈퇴 기록은 그 사이트 것만 지워요", () => {
+  const { removeRecord } = require("../src/withdraw/withdraw.js");
+  const list = [{ domain: "coupang.com" }, { domain: "musinsa.com" }];
+  assert.deepStrictEqual(removeRecord(list, "coupang.com"), [{ domain: "musinsa.com" }]);
+});
+
+test("되돌리기도 기록해요", () => {
+  assert.strictEqual(clean({ event: "withdraw_undo", domain: "coupang.com", via: "report_row" }).via, "report_row");
+});

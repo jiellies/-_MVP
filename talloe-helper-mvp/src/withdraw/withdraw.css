@@ -72,3 +72,4 @@
 /* 탈퇴 완료 뒤 경로 피드백 */
 .wd-feedback .wd-actions { margin-top: 8px; }
 .wd-feedback .btn { font-size: 14px; }
+.wd-undo { align-self: center; font-size: 13px; }
