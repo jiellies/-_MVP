@@ -34,7 +34,8 @@
 .wd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-s); }
 .wd-actions .btn { font-weight: 600; }
 .wd-ghost { border-color: transparent; color: var(--ink-2); }
-.wd-hint { margin: -8px 0 0; font-size: 13px; color: var(--ink-2); text-align: center; display: none; }
+.wd-hint { margin: -6px 0 0; font-size: 14px; line-height: 1.5; word-break: keep-all; color: var(--ink-2); text-align: center; display: none; }
+.wd-hint strong { color: var(--ink); font-weight: 700; }
 .wd-hint.on { display: block; }
 
 .btn:focus-visible, .wd-open:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
@@ -75,3 +76,4 @@
 .wd-undo { align-self: center; font-size: 13px; }
 .wd-reasons { display: grid; gap: 8px; margin-top: 8px; }
 .wd-reasons .btn { font-size: 14px; text-align: left; }
+.wd-actions a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }

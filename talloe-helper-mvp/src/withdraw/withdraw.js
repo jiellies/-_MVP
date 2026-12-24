@@ -27,12 +27,24 @@
    */
   var COPY = {
     // 탈퇴 화면을 연 뒤 보이는 안내. 쿠팡처럼 로그인 후 첫 화면으로 보내는 사이트를 위한 문구예요.
-    afterLogin: "로그인 완료하면, 이 창으로 돌아와 [탈퇴 화면 열기]를 한 번 더 눌러 주세요.",
+    afterLogin: "로그인하고 이 창으로 돌아와서 [탈퇴 화면으로 바로 가기]를 눌러 주세요.",
+    // 탈퇴 화면을 찾은 사이트: 처음엔 사이트로 보내 로그인하게 하고, 돌아오면 탈퇴 화면으로 바로 보내요
+    goSite: "탈퇴 사이트로 이동하기",
+    goWithdraw: "탈퇴 화면으로 바로 가기",
+    afterGo: "탈퇴를 마치고 이 창으로 돌아와 주세요.",
+    // 로그인하고 돌아왔을 때 뜨는 화면
+    goTitle: "로그인하셨나요?",
+    goLead: "아래 버튼을 누르면 탈퇴 화면으로 바로 가요.",
+    goAlreadyDone: "이미 탈퇴를 마쳤어요",
+    goLater: "나중에 할게요",
     // 새 탭에서 이 화면으로 돌아오면 자동으로 묻는 화면
     askTitle: "탈퇴 마치셨나요?",
     askLead: "탈퇴를 마쳤다면 탈퇴가 잘 됐는지 확인해 드릴게요.",
     askYes: "네, 마쳤어요",
     askNo: "아직이에요",
+    // 로그인만 하고 돌아온 사람을 위한 버튼 (로그인 후 첫 화면으로 보내는 사이트가 많아요)
+    askReopen: "탈퇴 화면 다시 열기",
+    askReopenHome: "사이트 다시 열기",
     // 탈퇴 완료 화면에서 안내가 정확했는지 묻는 부분
     feedbackTitle: "저희의 안내가 정확했나요?",
     feedbackOk: "안내한 대로 탈퇴했어요",
@@ -147,6 +159,7 @@
   var lastFocus = null;
   var current = null;   // 지금 보이는 화면: { screen: "ready" | "ask" | "done", stat, site, target }
   var opened = false;   // 이번 안내에서 탈퇴 화면 열기를 눌렀는지
+  var opens = 0;        // 이번 안내에서 사이트를 연 횟수 (1번: 로그인하러, 2번부터: 탈퇴 화면으로)
   var leftAt = 0;       // 탈퇴 화면 열기를 누른 시각
 
   function esc(v) {
@@ -201,16 +214,21 @@
 
   function showReady(stat, site, target) {
     var lead = {
-      direct: "로그인하면 회원탈퇴 화면으로 바로 이어져요. 마지막 탈퇴 버튼은 직접 눌러 주세요.",
-      ai: "AI가 공식 안내에서 찾은 탈퇴 화면이에요. 로그인하면 이어져요. 마지막 탈퇴 버튼은 직접 눌러 주세요.",
+      direct: "사이트에 로그인하고 돌아오면 탈퇴 화면으로 바로 보내 드려요. 마지막 탈퇴 버튼은 직접 눌러 주세요.",
+      ai: "AI가 공식 안내에서 찾은 탈퇴 화면이에요. 로그인하고 돌아오면 바로 보내 드려요. 마지막 탈퇴 버튼은 직접 눌러 주세요.",
       home: "탈퇴 화면 주소는 찾지 못했어요. 공식 사이트에서 아래 순서로 가 보세요.",
       search: "목록에 없는 사이트예요. 검색 결과에서 공식 탈퇴 안내를 찾아 주세요."
     }[target.kind];
     if (target.kind === "home" && !(target.steps && target.steps.length)) {
       lead = "탈퇴 화면 주소는 찾지 못했어요. 공식 사이트에서 회원정보나 설정 메뉴를 찾아 주세요.";
     }
-    var openLabel = { direct: "탈퇴 화면 열기", ai: "탈퇴 화면 열기", home: "공식 사이트 열기", search: "탈퇴 방법 검색하기" }[target.kind];
     var found = target.kind === "direct" || target.kind === "ai";
+    var openLabel = found
+      ? (opens === 0 ? COPY.goSite : COPY.goWithdraw)
+      : { home: "공식 사이트 열기", search: "탈퇴 방법 검색하기" }[target.kind];
+    var hint = found
+      ? (opens === 0 ? COPY.afterLogin : COPY.afterGo)
+      : "새 탭에서 탈퇴를 마치고 이 화면으로 돌아와 주세요.";
     var note = target.note || (site && site.beforeWithdraw) || "";
     var steps = target.steps || [];
     var meta = target.kind === "direct" && target.verifiedAt
@@ -226,8 +244,9 @@
       (steps.length ? '<div class="wd-path"><strong>' + (found ? "화면이 다르면 이 순서로 가요" : "탈퇴 메뉴 순서") + '</strong><p>' +
         steps.map(esc).join(' <span aria-hidden="true">›</span> ') + "</p></div>" : "") +
       '<a class="btn btn-primary wd-open" href="' + esc(target.url) + '" target="_blank" rel="noopener noreferrer" data-wd="open">' + openLabel + "</a>" +
-      '<p class="wd-hint" id="wd-hint">새 탭에서 탈퇴를 마치고 이 화면으로 돌아와 주세요.' +
-        (found ? "<br>" + esc(COPY.afterLogin) : "") + "</p>" +
+      // "이 창으로 돌아와"를 진하게: 사용자가 새 탭에서 길을 잃지 않게 가장 중요한 부분이에요
+      '<p class="wd-hint' + (found ? " on" : "") + '" id="wd-hint">' +
+        esc(hint).replace(/이 창으로 돌아와서?/, function (m) { return "<strong>" + m + "</strong>"; }) + "</p>" +
       '<div class="wd-actions">' +
         '<button type="button" class="btn" data-wd="done">탈퇴를 마쳤어요</button>' +
         '<button type="button" class="btn wd-ghost" data-wd="cancel">나중에 할게요</button>' +
@@ -244,8 +263,10 @@
       if (b.dataset.wd === "open") {
         sheet().querySelector(".wd-hint").classList.add("on");
         opened = true;
+        opens += 1;
         leftAt = Date.now();
-        track("withdraw_click", { domain: stat.domain, kind: target.kind, url: target.url });
+        track("withdraw_click", { domain: stat.domain, kind: target.kind, url: target.url, via: opens === 1 ? "first" : "again" });
+        if (found) b.textContent = COPY.goWithdraw; // 돌아와서 누를 버튼 이름과 맞춰요
       }
       if (b.dataset.wd === "cancel") close();
       if (b.dataset.wd === "done") finish(stat, site, target, "button");
@@ -260,6 +281,34 @@
     showDone(stat, target, site);
   }
 
+  /** 로그인하러 사이트에 갔다가 돌아왔을 때: 탈퇴 화면으로 바로 보내요 */
+  function showGo(stat, site, target) {
+    current = { screen: "go", stat: stat, site: site, target: target };
+    render(
+      '<div class="wd-center">' +
+        '<h2 class="wd-title" id="wd-title">' + esc(COPY.goTitle) + "</h2>" +
+        '<p class="wd-lead">' + esc(COPY.goLead) + "</p>" +
+      "</div>" +
+      '<a class="btn btn-primary wd-open" href="' + esc(target.url) + '" target="_blank" rel="noopener noreferrer" data-wd="go">' + esc(COPY.goWithdraw) + "</a>" +
+      '<div class="wd-actions">' +
+        '<button type="button" class="btn" data-wd="already">' + esc(COPY.goAlreadyDone) + "</button>" +
+        '<button type="button" class="btn wd-ghost" data-wd="later">' + esc(COPY.goLater) + "</button>" +
+      "</div>"
+    );
+    sheet().onclick = function (e) {
+      var b = e.target.closest("[data-wd]");
+      if (!b) return;
+      if (b.dataset.wd === "go") {
+        opens += 1;
+        track("withdraw_click", { domain: stat.domain, kind: target.kind, url: target.url, via: "go_screen" });
+        showReady(stat, site, target);
+        leftAt = Date.now();
+      }
+      if (b.dataset.wd === "already") finish(stat, site, target, "go_screen");
+      if (b.dataset.wd === "later") close();
+    };
+  }
+
   /** 새 탭에서 돌아왔을 때 묻는 화면 */
   function showAsk(stat, site, target) {
     current = { screen: "ask", stat: stat, site: site, target: target };
@@ -270,6 +319,10 @@
       "</div>" +
       '<div class="wd-actions">' +
         '<button type="button" class="btn btn-primary" data-wd="yes">' + esc(COPY.askYes) + "</button>" +
+        (target.url
+          ? '<a class="btn" href="' + esc(target.url) + '" target="_blank" rel="noopener noreferrer" data-wd="reopen">' +
+            esc(target.kind === "direct" || target.kind === "ai" ? COPY.askReopen : COPY.askReopenHome) + "</a>"
+          : "") +
         '<button type="button" class="btn" data-wd="no">' + esc(COPY.askNo) + "</button>" +
       "</div>"
     );
@@ -277,6 +330,13 @@
       var b = e.target.closest("[data-wd]");
       if (!b) return;
       if (b.dataset.wd === "yes") finish(stat, site, target, "return_popup");
+      if (b.dataset.wd === "reopen") {
+        // 새 탭은 링크가 열어요. 이 창은 안내 화면으로 돌려 두고, 다시 돌아오면 또 물어요
+        opens += 1;
+        track("withdraw_click", { domain: stat.domain, kind: target.kind, via: "reopen", url: target.url });
+        showReady(stat, site, target);
+        leftAt = Date.now();
+      }
       if (b.dataset.wd === "no") {
         leftAt = 0; // 다시 다른 탭에 다녀올 때만 또 물어요 (창을 누르기만 해서는 안 물어요)
         showReady(stat, site, target);
@@ -307,7 +367,12 @@
       leftAt: leftAt,
       now: Date.now()
     });
-    if (ask) showAsk(current.stat, current.site, current.target);
+    if (!ask) return;
+    var t = current.target;
+    var found = t.kind === "direct" || t.kind === "ai";
+    // 처음 다녀온 거면 로그인만 했을 수 있어요 → 탈퇴 화면으로 바로 보내는 화면, 그다음부터는 마쳤는지 물어요
+    if (found && opens === 1) showGo(current.stat, current.site, t);
+    else showAsk(current.stat, current.site, t);
   }
 
   if (typeof document !== "undefined") {
@@ -430,6 +495,7 @@
     var my = ++runId;
     current = null;
     opened = false;
+    opens = 0;
     leftAt = 0;
     lastFocus = document.activeElement;
     ensureEl().hidden = false;
