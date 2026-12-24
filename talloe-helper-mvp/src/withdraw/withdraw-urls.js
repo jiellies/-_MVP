@@ -18,6 +18,24 @@
       url: "https://login.coupang.com/login/secession.pang",
       verifiedAt: "2026-12-11",
       note: "와우 멤버십은 먼저 해지해야 해요. 쿠팡캐시는 탈퇴하면 사라져요."
+    },
+    // 설정 → 계정 관리. 아래쪽 "데이터 및 계정 삭제"의 [계정 삭제]
+    "pinterest.com": {
+      url: "https://kr.pinterest.com/settings/account-settings/",
+      verifiedAt: "2026-12-24",
+      note: "아래로 내려 [계정 삭제]를 눌러요. [계정 비활성화]는 잠시 숨기기라서 탈퇴가 아니에요."
+    },
+    // 프로필 화면 맨 아래 "계정" 칸의 [계정 삭제]
+    "skyscanner.com": {
+      url: "https://www.skyscanner.co.kr/profile",
+      verifiedAt: "2026-12-24",
+      note: "맨 아래 [계정 삭제]를 눌러요. 이메일로 온 확인 링크까지 눌러야 끝나요."
+    },
+    // 계정 보안 → 계정 삭제 (주의 안내 + [계속]). PC 웹에는 메뉴가 없고 모바일 웹에서만 돼요
+    "shopcider.com": {
+      url: "https://m.shopcider.com/user/delete-account",
+      verifiedAt: "2026-12-24",
+      note: "휴대폰에서만 열려요. 남은 쿠폰과 배송 중인 주문이 없는지 먼저 확인하세요."
     }
     // 무신사: 12/23에 직접 로그인해서 회원탈퇴 화면 주소를 확인한 뒤, 아래 // 를 지우고 주소와 날짜를 채워요.
     // 앞 항목 끝의 } 뒤에 쉼표(,)가 꼭 있어야 해요.

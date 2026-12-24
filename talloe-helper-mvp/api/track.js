@@ -8,7 +8,7 @@
  */
 "use strict";
 
-var FIELDS = ["event", "at", "anonId", "page", "sample", "domain", "kind", "via", "result"];
+var FIELDS = ["event", "at", "anonId", "page", "sample", "domain", "kind", "via", "result", "url"];
 var EVENTS = ["visit", "mail_connected", "withdraw_click", "withdraw_done", "route_feedback", "withdraw_undo"];
 
 function clean(body) {
@@ -16,7 +16,7 @@ function clean(body) {
   var row = {};
   FIELDS.forEach(function (k) {
     var v = body[k];
-    row[k] = typeof v === "boolean" ? v : typeof v === "string" ? v.slice(0, 100) : "";
+    row[k] = typeof v === "boolean" ? v : typeof v === "string" ? v.slice(0, k === "url" ? 300 : 100) : "";
   });
   return row;
 }

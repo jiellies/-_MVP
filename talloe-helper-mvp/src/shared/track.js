@@ -10,9 +10,9 @@
  * 이벤트 (docs/schema.md 7번)
  *   visit             로그인 화면이나 레포트 화면을 열었어요
  *   mail_connected    Gmail 연동이 끝나 실제 레포트가 나왔어요
- *   withdraw_click    탈퇴 화면(또는 공식 사이트) 열기를 눌렀어요      domain, kind
- *   withdraw_done     "탈퇴를 마쳤어요"를 눌렀어요                       domain, kind, via
- *   route_feedback    안내한 경로가 맞았는지 답했어요                    domain, kind, result: "ok" | "different"
+ *   withdraw_click    탈퇴 화면(또는 공식 사이트) 열기를 눌렀어요      domain, kind, url
+ *   withdraw_done     "탈퇴를 마쳤어요"를 눌렀어요                       domain, kind, via, url
+ *   route_feedback    안내한 경로가 맞았는지 답했어요                    domain, kind, url, result: "ok" | "different"
  *   withdraw_undo     "탈퇴 안 했어요"로 탈퇴 완료를 되돌렸어요             domain, via
  */
 (function (root) {
@@ -55,7 +55,9 @@
       domain: typeof props.domain === "string" ? props.domain.slice(0, 100) : "",
       kind: typeof props.kind === "string" ? props.kind.slice(0, 20) : "",
       via: typeof props.via === "string" ? props.via.slice(0, 20) : "",
-      result: typeof props.result === "string" ? props.result.slice(0, 20) : ""
+      result: typeof props.result === "string" ? props.result.slice(0, 20) : "",
+      // 안내한 탈퇴 화면 주소. AI가 찾은 주소에 "됐어요"가 쌓이면 확인된 주소로 옮겨요 (출시 후 '누적 탈퇴 경로')
+      url: typeof props.url === "string" && /^https:\/\//.test(props.url) ? props.url.slice(0, 300) : ""
     };
   }
 

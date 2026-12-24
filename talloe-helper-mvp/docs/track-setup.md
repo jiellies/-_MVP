@@ -25,6 +25,6 @@
 
 ## 지표 세는 법 (시트에서)
 - 활성화율(KR1): `mail_connected`가 있는 anonId 중, 7일 안에 `withdraw_done`이 있는 anonId 비율 (같은 사이트를 `withdraw_undo`로 되돌린 건 빼요)
-- AI 안내 정확도(KR2): `route_feedback` 중 `result = ok` 비율 (kind별로 나눠 보기)
+- AI 안내 정확도(KR2): `route_feedback` 중 `result = ok` 비율 (kind별로 나눠 보기). 나머지 result는 달랐던 이유라서, 어디를 고칠지 정할 때 봐요
 - 검증 경로 안내율: `withdraw_click` 중 `kind = direct` 비율
 - 샘플 방문(`sample = TRUE`)은 빼고 세요.

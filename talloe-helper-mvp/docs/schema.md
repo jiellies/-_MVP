@@ -96,7 +96,8 @@ MVP는 서버와 데이터베이스 없이 동작해요.
 | domain | 문자열 | 탈퇴 관련 이벤트의 사이트 도메인 |
 | kind | 문자열 | 안내 종류: `direct` 확인된 주소 / `ai` AI가 찾은 주소 / `home` 공식 사이트 / `search` 검색 |
 | via | 문자열 | 누른 곳: `button` 안내 화면 버튼 / `return_popup` 돌아왔을 때 묻는 화면 / `done_screen`·`report_row` 되돌리기 |
-| result | 문자열 | `route_feedback`의 답: `ok` / `different` |
+| result | 문자열 | `route_feedback`의 답: `ok` 안내대로 됨 / 달랐던 이유 `wrong_page` 엉뚱한 화면 · `no_button` 버튼 못 찾음 · `blocked` 로그인·본인인증 막힘 · `app_only` 앱에서만 |
+| url | 문자열 | 안내한 탈퇴 화면 주소 (https만). AI 주소에 `ok`가 쌓이면 확인된 주소 후보 |
 
 ## 개인정보 원칙
 

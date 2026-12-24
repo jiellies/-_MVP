@@ -5,7 +5,7 @@
  * 배포 → 새 배포 → 웹 앱 (실행: 나, 액세스: 모든 사용자) 으로 배포해요.
  * 배포 주소를 Vercel 환경 변수 TRACK_WEBHOOK_URL 에 넣어요.
  */
-var COLUMNS = ["event", "at", "anonId", "page", "sample", "domain", "kind", "via", "result"];
+var COLUMNS = ["event", "at", "anonId", "page", "sample", "domain", "kind", "via", "result", "url"];
 
 function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("events")
