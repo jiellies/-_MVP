@@ -36,6 +36,18 @@
       url: "https://m.shopcider.com/user/delete-account",
       verifiedAt: "2026-12-24",
       note: "휴대폰에서만 열려요. 남은 쿠폰과 배송 중인 주문이 없는지 먼저 확인하세요."
+    },
+    // 계정 설정 화면. 탈퇴할 때 가입한 방법(카카오 등)으로 한 번 더 인증해요
+    "klook.com": {
+      url: "https://www.klook.com/ko/account_setting/",
+      verifiedAt: "2026-12-24",
+      note: "탈퇴하려면 가입할 때 쓴 방법(카카오 등)으로 한 번 더 인증해요."
+    },
+    // 계정 삭제 안내 화면
+    "spotify.com": {
+      url: "https://www.spotify.com/us/account/delete/overview/",
+      verifiedAt: "2026-12-24",
+      note: ""
     }
     // 무신사: 12/23에 직접 로그인해서 회원탈퇴 화면 주소를 확인한 뒤, 아래 // 를 지우고 주소와 날짜를 채워요.
     // 앞 항목 끝의 } 뒤에 쉼표(,)가 꼭 있어야 해요.
