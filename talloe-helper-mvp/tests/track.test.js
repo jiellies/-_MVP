@@ -49,7 +49,7 @@ test("안내한 주소도 기록해요 (https만)", () => {
 
 test("새로 확인한 탈퇴 주소가 들어 있어요", () => {
   const { VERIFIED_WITHDRAW_URLS: v } = require("../src/withdraw/withdraw-urls.js");
-  ["coupang.com", "pinterest.com", "skyscanner.com", "shopcider.com", "klook.com", "spotify.com"].forEach((d) => {
+  ["coupang.com", "pinterest.com", "skyscanner.com", "shopcider.com", "klook.com", "spotify.com", "mentimeter.com"].forEach((d) => {
     assert.ok(v[d] && v[d].url.startsWith("https://"), d);
   });
 });
