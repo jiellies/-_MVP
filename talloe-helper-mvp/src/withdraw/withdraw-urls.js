@@ -48,6 +48,12 @@
       url: "https://www.spotify.com/us/account/delete/overview/",
       verifiedAt: "2026-12-24",
       note: ""
+    },
+    // 계정 설정 화면에 바로 삭제 버튼이 있어요
+    "mentimeter.com": {
+      url: "https://www.mentimeter.com/app/settings",
+      verifiedAt: "2026-12-24",
+      note: ""
     }
     // 무신사: 12/23에 직접 로그인해서 회원탈퇴 화면 주소를 확인한 뒤, 아래 // 를 지우고 주소와 날짜를 채워요.
     // 앞 항목 끝의 } 뒤에 쉼표(,)가 꼭 있어야 해요.
