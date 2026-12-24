@@ -73,3 +73,5 @@
 .wd-feedback .wd-actions { margin-top: 8px; }
 .wd-feedback .btn { font-size: 14px; }
 .wd-undo { align-self: center; font-size: 13px; }
+.wd-reasons { display: grid; gap: 8px; margin-top: 8px; }
+.wd-reasons .btn { font-size: 14px; text-align: left; }

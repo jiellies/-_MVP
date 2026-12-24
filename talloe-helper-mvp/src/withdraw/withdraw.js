@@ -27,19 +27,28 @@
    */
   var COPY = {
     // 탈퇴 화면을 연 뒤 보이는 안내. 쿠팡처럼 로그인 후 첫 화면으로 보내는 사이트를 위한 문구예요.
-    afterLogin: "로그인한 뒤 첫 화면으로 가면, 이 창으로 돌아와 [탈퇴 화면 열기]를 한 번 더 눌러 주세요.",
+    afterLogin: "로그인 완료하면, 이 창으로 돌아와 [탈퇴 화면 열기]를 한 번 더 눌러 주세요.",
     // 새 탭에서 이 화면으로 돌아오면 자동으로 묻는 화면
     askTitle: "탈퇴 마치셨나요?",
-    askLead: "탈퇴를 마쳤다면 기록해 둘게요. 그다음부터 메일이 끊겼는지 확인해 드려요.",
+    askLead: "탈퇴를 마쳤다면 탈퇴가 잘 됐는지 확인해 드릴게요.",
     askYes: "네, 마쳤어요",
     askNo: "아직이에요",
-    // 탈퇴 완료 화면에서 안내 경로가 맞았는지 묻는 부분
-    feedbackTitle: "안내한 경로가 맞았나요?",
-    feedbackOk: "이 경로로 됐어요",
-    feedbackDifferent: "경로가 달랐어요",
-    feedbackThanks: "알려 주셔서 고마워요. 다음 사람 안내에 반영할게요.",
-    // 탈퇴를 안 했는데 "마쳤어요"를 잘못 눌렀을 때 되돌리는 버튼
-    undo: "잘못 눌렀어요, 아직 탈퇴 안 했어요",
+    // 탈퇴 완료 화면에서 안내가 정확했는지 묻는 부분
+    feedbackTitle: "저희의 안내가 정확했나요?",
+    feedbackOk: "안내한 대로 탈퇴했어요",
+    feedbackDifferent: "안내와 달랐어요",
+    // "안내와 달랐어요"를 누르면 한 번 더 고르는 이유 (기록: result 칸)
+    reasonTitle: "어디서 달랐나요?",
+    reasons: [
+      { id: "wrong_page", label: "엉뚱한 화면이 열렸어요" },
+      { id: "no_button", label: "탈퇴 버튼을 못 찾았어요" },
+      { id: "blocked", label: "로그인·본인인증에서 막혔어요" },
+      { id: "app_only", label: "앱에서만 탈퇴할 수 있었어요" }
+    ],
+    feedbackThanks: "알려 주셔서 고마워요. 서비스 개발에 적극 반영할게요.",
+    // 탈퇴를 안 했는데 "마쳤어요"를 잘못 눌렀을 때: 완료 화면에서 안내 화면으로 돌아가요
+    undoBack: "아직 탈퇴 안 했어요 · 이전 화면으로",
+    // 레포트 목록에서 되돌릴 때 (창을 닫은 뒤에 알아챈 경우)
     undoToast: "탈퇴 완료 표시를 지웠어요. 다시 탈퇴할 수 있어요."
   };
 
@@ -114,14 +123,14 @@
     return (list || []).filter(function (r) { return r.domain !== domain; });
   }
 
-  function undoRecord(domain, via) {
+  function undoRecord(domain, via, silent) {
     var before = loadRecords();
     var after = removeRecord(before, domain);
     if (after.length === before.length) return false;
     try { root.localStorage.setItem(RECORD_KEY, JSON.stringify(after)); } catch (e) { return false; }
     track("withdraw_undo", { domain: domain, via: via });
     if (root.ReportScreen && typeof root.ReportScreen.redraw === "function") root.ReportScreen.redraw();
-    if (root.ReportScreen && typeof root.ReportScreen.toast === "function") root.ReportScreen.toast(COPY.undoToast);
+    if (!silent && root.ReportScreen && typeof root.ReportScreen.toast === "function") root.ReportScreen.toast(COPY.undoToast, 3600);
     return true;
   }
 
@@ -236,7 +245,7 @@
         sheet().querySelector(".wd-hint").classList.add("on");
         opened = true;
         leftAt = Date.now();
-        track("withdraw_click", { domain: stat.domain, kind: target.kind });
+        track("withdraw_click", { domain: stat.domain, kind: target.kind, url: target.url });
       }
       if (b.dataset.wd === "cancel") close();
       if (b.dataset.wd === "done") finish(stat, site, target, "button");
@@ -246,9 +255,9 @@
   /** 탈퇴 완료를 기록하고 완료 화면으로 가요 */
   function finish(stat, site, target, via) {
     saveRecord(buildRecord(stat, site));
-    track("withdraw_done", { domain: stat.domain, kind: target.kind, via: via });
+    track("withdraw_done", { domain: stat.domain, kind: target.kind, via: via, url: target.url });
     if (root.ReportScreen && typeof root.ReportScreen.redraw === "function") root.ReportScreen.redraw();
-    showDone(stat, target);
+    showDone(stat, target, site);
   }
 
   /** 새 탭에서 돌아왔을 때 묻는 화면 */
@@ -310,7 +319,7 @@
     try { return new URL(url).hostname; } catch (e) { return url; }
   }
 
-  function showDone(stat, target) {
+  function showDone(stat, target, site) {
     current = { screen: "done" };
     render(
       '<div class="wd-center">' +
@@ -326,24 +335,36 @@
           '<button type="button" class="btn" data-wd="fb-different">' + esc(COPY.feedbackDifferent) + "</button>" +
         "</div></div>" +
       '<button type="button" class="btn btn-primary wd-open" data-wd="back">레포트로 돌아가기</button>' +
-      '<button type="button" class="link-btn wd-undo" data-wd="undo">' + esc(COPY.undo) + "</button>"
+      '<button type="button" class="link-btn wd-undo" data-wd="undo">' + esc(COPY.undoBack) + "</button>"
     );
     sheet().onclick = function (e) {
       var b = e.target.closest("[data-wd]");
       if (!b) return;
       if (b.dataset.wd === "back") close();
       if (b.dataset.wd === "undo") {
-        undoRecord(stat.domain, "done_screen");
-        close();
+        undoRecord(stat.domain, "done_screen", true);
+        leftAt = 0;
+        showReady(stat, site, target);
+        return;
       }
-      if (b.dataset.wd === "fb-ok" || b.dataset.wd === "fb-different") {
+      var box = document.getElementById("wd-feedback");
+      var send = function (result) {
         track("route_feedback", {
           domain: stat.domain,
           kind: (target && target.kind) || "",
-          result: b.dataset.wd === "fb-ok" ? "ok" : "different"
+          url: (target && target.url) || "",
+          result: result
         });
-        document.getElementById("wd-feedback").innerHTML = "<p>" + esc(COPY.feedbackThanks) + "</p>";
+        box.innerHTML = "<p>" + esc(COPY.feedbackThanks) + "</p>";
+      };
+      if (b.dataset.wd === "fb-ok") send("ok");
+      if (b.dataset.wd === "fb-different") {
+        box.innerHTML = "<strong>" + esc(COPY.reasonTitle) + "</strong>" +
+          '<div class="wd-reasons">' + COPY.reasons.map(function (r) {
+            return '<button type="button" class="btn" data-wd="reason" data-reason="' + esc(r.id) + '">' + esc(r.label) + "</button>";
+          }).join("") + "</div>";
       }
+      if (b.dataset.wd === "reason") send(b.dataset.reason);
     };
   }
 

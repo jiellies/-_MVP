@@ -70,12 +70,12 @@
     return f(a) + "부터 " + f(b) + "까지";
   }
 
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $("toast");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+    toast.timer = setTimeout(function () { t.classList.remove("show"); }, ms || 2600);
   }
 
   function drawStats(report) {
